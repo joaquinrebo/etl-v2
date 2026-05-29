@@ -232,19 +232,28 @@ def procesar_lugares(ruta):
 
     for i, linea in enumerate(lineas):
 
-        if i == 0:
-            continue
-
         try:
 
-            partes = linea.strip().split(";")
+            linea = linea.strip()
 
-            if len(partes) < 3:
+            # ignorar vacías
+            if not linea:
                 continue
 
-            nombre = partes[0]
-            direccion = partes[1]
-            geo = partes[2]
+            partes = linea.split(";")
+
+            # validar columnas
+            if len(partes) < 3:
+
+                escribir_log(
+                    f"LINEA INVALIDA: {linea}"
+                )
+
+                continue
+
+            nombre = partes[0].strip()
+            direccion = partes[1].strip()
+            geo = partes[2].strip()
 
             clave = (
                 nombre,
@@ -252,29 +261,46 @@ def procesar_lugares(ruta):
                 geo
             )
 
+            # eliminar duplicados
             if clave in registros_unicos:
+
                 escribir_log(
                     f"DUPLICADO ELIMINADO: {nombre}"
                 )
+
                 continue
 
             registros_unicos.add(clave)
+
+            # -------------------------
+            # LUGARES
+            # -------------------------
 
             lugares.append([
                 len(lugares)+1,
                 nombre
             ])
 
+            # -------------------------
+            # GEO
+            # -------------------------
+
             geos.append([
                 len(geos)+1,
                 geo
             ])
 
+            # -------------------------
+            # DIRECCIONES
+            # -------------------------
+
             direccion_partes = direccion.split(",")
 
-            calle = direccion_partes[0].strip()
-
-            numero = "N/A"
+            calle = (
+                direccion_partes[0].strip()
+                if len(direccion_partes) >= 1
+                else "N/A"
+            )
 
             ciudad = (
                 direccion_partes[-2].strip()
@@ -291,7 +317,7 @@ def procesar_lugares(ruta):
             direcciones.append([
                 len(direcciones)+1,
                 calle,
-                numero,
+                "N/A",
                 ciudad,
                 pais
             ])
@@ -306,9 +332,11 @@ def procesar_lugares(ruta):
                 f"ERROR LUGARES: {str(e)}"
             )
 
-    # -----------------------------------
+            continue
+
+    # -------------------------
     # EXPORTAR CSV
-    # -----------------------------------
+    # -------------------------
 
     with open(
         "output/lugares.csv",
@@ -360,6 +388,10 @@ def procesar_lugares(ruta):
         ])
 
         writer.writerows(direcciones)
+
+    escribir_log(
+        "DATASET LUGARES PROCESADO"
+    )
 
     return lugares
 
