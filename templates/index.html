@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>ETL Universal</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        ETL Universal
+    </h1>
+
+    <div class="info">
+
+        <h3>
+            Tipos soportados
+        </h3>
+
+        <p>
+            Dataset 1:
+            Famosos y fechas
+        </p>
+
+        <code>
+            Albert Einstein - 1879/03/14
+        </code>
+
+        <br><br>
+
+        <p>
+            Dataset 2:
+            Lugares y georeferencias
+        </p>
+
+        <code>
+            Googleplex;1600 Amphitheatre Parkway;37.422,-122.084
+        </code>
+
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <select name="tipo" required>
+
+            <option value="">
+                Seleccione dataset
+            </option>
+
+            <option value="famosos">
+                Dataset Famosos
+            </option>
+
+            <option value="lugares">
+                Dataset Lugares
+            </option>
+
+        </select>
+
+        <br><br>
+
+        <input
+            type="file"
+            name="archivo"
+            required
+        >
+
+        <button type="submit">
+            Procesar
+        </button>
+
+    </form>
+
+    {% if resultados %}
+
+        <div class="downloads">
+
+            {% if tipo == "famosos" %}
+
+                <a href="/download/famosos_normalizados.csv">
+                    <button>
+                        Descargar CSV
+                    </button>
+                </a>
+
+            {% endif %}
+
+            {% if tipo == "lugares" %}
+
+                <a href="/download/lugares.csv">
+                    <button>
+                        Lugares
+                    </button>
+                </a>
+
+                <a href="/download/georeferencias.csv">
+                    <button>
+                        Georeferencias
+                    </button>
+                </a>
+
+                <a href="/download/direcciones.csv">
+                    <button>
+                        Direcciones
+                    </button>
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <table>
+
+            {% if tipo == "famosos" %}
+
+            <tr>
+                <th>Nombre</th>
+                <th>Fecha</th>
+                <th>Edad</th>
+                <th>Cumpleaños</th>
+            </tr>
+
+            {% for fila in resultados %}
+
+            <tr>
+
+                <td>{{ fila[0] }}</td>
+                <td>{{ fila[1] }}</td>
+                <td>{{ fila[2] }}</td>
+                <td>{{ fila[3] }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+            {% endif %}
+
+            {% if tipo == "lugares" %}
+
+            <tr>
+                <th>ID</th>
+                <th>Lugar</th>
+            </tr>
+
+            {% for fila in resultados %}
+
+            <tr>
+
+                <td>{{ fila[0] }}</td>
+                <td>{{ fila[1] }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+            {% endif %}
+
+        </table>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
